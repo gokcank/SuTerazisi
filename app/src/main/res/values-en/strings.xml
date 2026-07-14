@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">Bubble Level</string>
+
+    <!-- Main Screen -->
+    <string name="x_tilt">X TILT: %1$s°</string>
+    <string name="y_tilt">Y TILT: %1$s°</string>
+    <string name="level_perfect">LEVEL</string>
+    <string name="level_tilted">TILTED</string>
+    <string name="x_axis">X AXIS</string>
+    <string name="y_axis">Y AXIS</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    
+    <string name="level_appearance">Level Appearance</string>
+    <string name="theme_modern">Modern Theme</string>
+    <string name="theme_real">Realistic Theme</string>
+    
+    <string name="level_tolerance">Level Tolerance</string>
+    <string name="degrees_format">%1$.1f degrees</string>
+    
+    <string name="vibration_feedback">Vibration Feedback</string>
+    <string name="vibration_desc">Vibrate when perfectly level</string>
+    
+    <string name="app_theme">App Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    
+    <string name="language">Language</string>
+    <string name="lang_tr">Türkçe</string>
+    <string name="lang_en">English</string>
+
+    <!-- About Screen -->
+    <string name="about_title">About</string>
+    <string name="app_version">Version 1.0.0</string>
+    <string name="developer">Developer: gokcank</string>
+    <string name="bug_report">Send Bug Report</string>
+    <string name="bug_report_subject">BUG REPORT</string>
+    <string name="bug_report_body">Please describe the bug without deleting the info below:\n\n=== SYSTEM INFO ===\nDevice: %1$s\nAndroid Version: %2$s\nApp Version: %3$s\nSensor: %4$s\n===================\n\n</string>
+</resources>
