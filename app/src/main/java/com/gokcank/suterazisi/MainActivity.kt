@@ -1,4 +1,4 @@
-package com.example.suterazisi
+package com.gokcank.suterazisi
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,10 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.suterazisi.theme.SuTerazisiTheme
-import com.example.suterazisi.ui.settings.AppLanguage
-import com.example.suterazisi.ui.settings.AppThemeMode
-import com.example.suterazisi.ui.settings.SettingsViewModel
+import com.gokcank.suterazisi.theme.SuTerazisiTheme
+import com.gokcank.suterazisi.ui.settings.AppLanguage
+import com.gokcank.suterazisi.ui.settings.AppThemeMode
+import com.gokcank.suterazisi.ui.settings.AppOrientation
+import com.gokcank.suterazisi.ui.settings.SettingsViewModel
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -26,7 +27,7 @@ class MainActivity : ComponentActivity() {
 
     enableEdgeToEdge()
     setContent {
-      val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory(this))
+      val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory(application))
       val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
       // Handle Theme
@@ -40,14 +41,32 @@ class MainActivity : ComponentActivity() {
       val localeStr = if (settingsState.appLanguage == AppLanguage.EN) "en" else "tr"
       val locale = Locale(localeStr)
       Locale.setDefault(locale)
-      val configuration = LocalConfiguration.current
+      
+      // Handle Orientation
+      requestedOrientation = when (settingsState.orientation) {
+          AppOrientation.PORTRAIT -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+          AppOrientation.LANDSCAPE -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+          AppOrientation.AUTO -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+      }
+      
+      val context = androidx.compose.ui.platform.LocalContext.current
+      val configuration = android.content.res.Configuration(context.resources.configuration)
       configuration.setLocale(locale)
       configuration.setLayoutDirection(locale)
+      val updatedContext = context.createConfigurationContext(configuration)
 
-      CompositionLocalProvider(LocalConfiguration provides configuration) {
+      val startDest = if (settingsState.hasSeenOnboarding) Main else Onboarding
+
+      CompositionLocalProvider(
+          LocalConfiguration provides configuration,
+          androidx.compose.ui.platform.LocalContext provides updatedContext
+      ) {
           SuTerazisiTheme(darkTheme = isDark) {
               Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                  MainNavigation()
+                  MainNavigation(
+                      startDestination = startDest,
+                      onOnboardingFinish = { settingsViewModel.setHasSeenOnboarding() }
+                  )
               }
           }
       }

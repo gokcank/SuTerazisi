@@ -1,5 +1,6 @@
-package com.example.suterazisi.ui.settings
+package com.gokcank.suterazisi.ui.settings
 
+import android.app.Application
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -21,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,16 +44,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.suterazisi.R
-import com.example.suterazisi.theme.LocalAppColors
-import com.example.suterazisi.ui.main.BubbleLevelCanvas
-import com.example.suterazisi.ui.main.RealLevelCanvas
+import com.gokcank.suterazisi.R
+import com.gokcank.suterazisi.theme.LocalAppColors
+import com.gokcank.suterazisi.ui.main.BubbleLevelCanvas
+import com.gokcank.suterazisi.ui.main.LevelViewModel
+import com.gokcank.suterazisi.ui.main.RealLevelCanvas
 
 @Composable
 fun SettingsScreen(
@@ -58,8 +60,13 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory(context))
+    val application = context.applicationContext as Application
+    val viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory(application))
+    // Mevcut açıları alabilmek için LevelViewModel'e de ihtiyacımız var
+    val levelViewModel: LevelViewModel = viewModel(factory = LevelViewModel.Factory(application))
+
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val levelState by levelViewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -78,7 +85,7 @@ fun SettingsScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = "Geri",
+                    contentDescription = stringResource(id = R.string.back),
                     tint = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.size(24.dp),
                 )
@@ -86,11 +93,8 @@ fun SettingsScreen(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = stringResource(id = R.string.settings_title).uppercase(),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 4.sp,
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = FontFamily.Monospace,
             )
         }
 
@@ -164,6 +168,7 @@ fun SettingsScreen(
                         )
                         Text(
                             text = label,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(start = 8.dp)
                         )
@@ -197,6 +202,7 @@ fun SettingsScreen(
                         )
                         Text(
                             text = label,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(start = 8.dp)
                         )
@@ -216,10 +222,8 @@ fun SettingsScreen(
                 ) {
                     Text(
                         text = stringResource(id = R.string.degrees_format, state.toleranceDegrees),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
-                        fontFamily = FontFamily.Monospace,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -240,8 +244,54 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(8.dp))
 
+        // ── Kalibrasyon ────────────────────────────────────────────
+        SettingsSection(title = stringResource(id = R.string.calibration_section).uppercase()) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                Text(
+                    text = stringResource(id = R.string.calibrate_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Button(
+                        onClick = { 
+                            // O anki ham açı değerlerini offset olarak kaydet
+                            // Not: raw açıyı alabilmek için mevcut angle'a eski offset'i ekliyoruz
+                            val rawX = levelState.angleX + state.calibrationOffsetX
+                            val rawY = levelState.angleY + state.calibrationOffsetY
+                            viewModel.calibrate(rawX, rawY) 
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                    ) {
+                        Text(text = stringResource(id = R.string.calibrate_btn), style = MaterialTheme.typography.labelMedium)
+                    }
+
+                    if (state.calibrationOffsetX != 0f || state.calibrationOffsetY != 0f) {
+                        Button(
+                            onClick = { viewModel.resetCalibration() },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        ) {
+                            Text(text = stringResource(id = R.string.calibrate_reset), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
         // ── Titreşim ───────────────────────────────────────────────
-        SettingsSection(title = "GERİ BİLDİRİM") {
+        SettingsSection(title = stringResource(id = R.string.feedback_section).uppercase()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -252,13 +302,12 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = stringResource(id = R.string.vibration_feedback),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = stringResource(id = R.string.vibration_desc),
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -293,11 +342,8 @@ private fun SettingsSection(
     ) {
         Text(
             text = title,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 2.sp,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontFamily = FontFamily.Monospace,
             modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 12.dp),
         )
         content()
@@ -355,7 +401,7 @@ private fun ThemeCard(
             }
             Text(
                 text = label,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )

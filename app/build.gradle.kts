@@ -5,20 +5,26 @@ plugins {
 }
 
 android {
-    namespace = "com.example.suterazisi"
+    namespace = "com.gokcank.suterazisi"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.example.suterazisi"
+        applicationId = "com.gokcank.suterazisi"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
+
+        buildConfigField("String", "SUPPORT_EMAIL", "\"destek.gokcank@gmail.com\"")
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        debug {
+            isMinifyEnabled = false
         }
     }
     compileOptions {
@@ -27,8 +33,8 @@ android {
     }
     buildFeatures {
       compose = true
+      buildConfig = true
       aidl = false
-      buildConfig = false
       shaders = false
     }
 
@@ -62,6 +68,7 @@ dependencies {
   implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.material.icons.extended)
+  implementation(libs.androidx.ui.text.google.fonts)
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)
   // Instrumented tests

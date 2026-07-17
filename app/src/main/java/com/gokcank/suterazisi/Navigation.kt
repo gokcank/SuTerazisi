@@ -1,16 +1,22 @@
-package com.example.suterazisi
+package com.gokcank.suterazisi
 
 import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.example.suterazisi.ui.main.MainScreen
-import com.example.suterazisi.ui.settings.AboutScreen
-import com.example.suterazisi.ui.settings.SettingsScreen
+import com.gokcank.suterazisi.ui.main.MainScreen
+import com.gokcank.suterazisi.ui.settings.AboutScreen
+import com.gokcank.suterazisi.ui.settings.SettingsScreen
+
+import androidx.navigation3.runtime.NavKey
+import com.gokcank.suterazisi.ui.onboarding.OnboardingScreen
 
 @Composable
-fun MainNavigation() {
-    val backStack = rememberNavBackStack(Main)
+fun MainNavigation(
+    startDestination: NavKey = Main,
+    onOnboardingFinish: () -> Unit = {}
+) {
+    val backStack = rememberNavBackStack(startDestination)
 
     NavDisplay(
         backStack = backStack,
@@ -24,6 +30,13 @@ fun MainNavigation() {
             }
             entry<About> {
                 AboutScreen(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<Onboarding> {
+                OnboardingScreen(onFinish = { 
+                    onOnboardingFinish()
+                    backStack.clear()
+                    backStack.add(Main)
+                })
             }
         },
     )

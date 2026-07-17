@@ -1,4 +1,4 @@
-package com.example.suterazisi.ui.main
+package com.gokcank.suterazisi.ui.main
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState

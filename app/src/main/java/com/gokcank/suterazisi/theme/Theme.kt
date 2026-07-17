@@ -1,4 +1,4 @@
-package com.example.suterazisi.theme
+package com.gokcank.suterazisi.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

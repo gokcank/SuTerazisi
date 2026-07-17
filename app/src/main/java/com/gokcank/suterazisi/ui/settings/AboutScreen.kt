@@ -1,4 +1,4 @@
-package com.example.suterazisi.ui.settings
+package com.gokcank.suterazisi.ui.settings
 
 import android.content.Context
 import android.content.Intent
@@ -32,7 +32,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.suterazisi.R
+import com.gokcank.suterazisi.R
+import com.gokcank.suterazisi.BuildConfig
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +48,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     IconButton(onClick = onBack) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_arrow_back),
-                            contentDescription = "Back"
+                            contentDescription = stringResource(id = R.string.back)
                         )
                     }
                 },
@@ -82,7 +83,7 @@ fun AboutScreen(onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = stringResource(id = R.string.app_version),
+                text = "${BuildConfig.VERSION_NAME}",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -97,29 +98,79 @@ fun AboutScreen(onBack: () -> Unit) {
             
             val subject = stringResource(id = R.string.bug_report_subject)
             val bodyTemplate = stringResource(id = R.string.bug_report_body)
+            val privacyPolicyUrl = stringResource(id = R.string.privacy_policy_url)
             
-            Button(onClick = { sendBugReport(context, subject, bodyTemplate) }) {
-                Text(text = stringResource(id = R.string.bug_report))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Button(onClick = { sendBugReport(context, subject, bodyTemplate) }) {
+                    Text(text = stringResource(id = R.string.bug_report))
+                }
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                androidx.compose.material3.OutlinedButton(onClick = { 
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(privacyPolicyUrl))
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        android.widget.Toast.makeText(context, "Hata: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }) {
+                    Text(text = stringResource(id = R.string.privacy_policy))
+                }
             }
         }
+    }
+}
+
+private fun getLogcatOutput(): String {
+    return try {
+        val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "100"))
+        val bufferedReader = java.io.BufferedReader(java.io.InputStreamReader(process.inputStream))
+        val log = java.lang.StringBuilder()
+        var line: String?
+        while (bufferedReader.readLine().also { line = it } != null) {
+            log.append(line).append("\n")
+        }
+        
+        if (log.isEmpty()) {
+            val errorReader = java.io.BufferedReader(java.io.InputStreamReader(process.errorStream))
+            while (errorReader.readLine().also { line = it } != null) {
+                log.append(line).append("\n")
+            }
+            if (log.isEmpty()) {
+                return "Logcat returned empty."
+            }
+        }
+        log.toString()
+    } catch (e: Exception) {
+        "Logcat retrieved failed: ${e.message}"
     }
 }
 
 private fun sendBugReport(context: Context, subject: String, bodyTemplate: String) {
     val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
     val androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
-    val appVersion = "1.0.0"
+    val appVersion = BuildConfig.VERSION_NAME
     
     val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     val hasAccel = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
     val sensorStatus = if (hasAccel) "Accelerometer Present" else "Accelerometer Missing"
     
-    val body = bodyTemplate.format(deviceName, androidVersion, appVersion, sensorStatus)
+    var body = bodyTemplate.format(deviceName, androidVersion, appVersion, sensorStatus)
+    body += "\n=== LOGCAT (Last 100 lines) ===\n" + getLogcatOutput()
 
     val intent = Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:destek.gokcank@gmail.com")
+        data = Uri.parse("mailto:")
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(BuildConfig.SUPPORT_EMAIL))
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, body)
     }
-    context.startActivity(Intent.createChooser(intent, "Send Email"))
+    try {
+        val chooser = Intent.createChooser(intent, "Send Email")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    } catch (e: Exception) {
+        android.widget.Toast.makeText(context, "Hata: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+    }
 }
