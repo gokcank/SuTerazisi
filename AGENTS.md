@@ -22,6 +22,7 @@ Offline, privacy-first Android spirit level (Kotlin, Jetpack Compose, Material 3
 - Settings and calibration offsets live in SharedPreferences.
 
 ## Status (as of 2026-11-07)
+- Project status: **archived** (set 2026-11-18; source of truth: the brain page).
 - v1.0.0 (versionCode 1), last change 2026-07-25. Not on Play; name/logo not final. No release signing config, no ads yet.
 
 ## Open items
